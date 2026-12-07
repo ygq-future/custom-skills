@@ -59,7 +59,7 @@ Always read [templates-and-conventions.md](references/templates-and-conventions.
   2. Write `.xerjignore` (excluding `out/`, dependency folders, lockfiles, `*.svg`, `*.min.*`) and verify via `xerj autoindex . --walk-only`.
   3. Inspect `xerj autoindex map --offset 999` to choose a unique `<prefix>`, run `xerj autoindex . --prefix <prefix> --no-graph --code-analyzer code --yes` (`exit=0|3`), and record `XERJ prefix: "<prefix>"` in `AGENTS.md`.
   *(If `xerj` is not installed on the host, skip cleanly without `.xerjignore` and note `XERJ: skipped (CLI not installed)`.)*
-- Author concise, high-density `AGENTS.md` (stack, root commands, `docs/` & `out/` invariants, Version SSOT, XERJ prefix, Quality Gate rule), `README.md`, `docs/architecture.md`, and `docs/tasks/.gitkeep` + `docs/adr/.gitkeep`.
+- Author concise, high-density `AGENTS.md` (stack, root commands, `docs/` & `out/` invariants, Version SSOT, XERJ prefix, Core File Map pointer, cohesive file-granularity & targeted-reading rules, Quality Gate rule), `README.md`, `docs/architecture.md` (including a `Core File Map` table `Area | File | Responsibility` maintained as core modules evolve), and `docs/tasks/.gitkeep` + `docs/adr/.gitkeep`.
 
 ### 7. Full Gate Verification & Baseline Commit
 1. Run the root `quality` command end-to-end (plus `start --daemon` → `status` → `stop` smoke check for runnable daemon services, and XERJ `Post-Edit Sync` if files changed after Step 6).

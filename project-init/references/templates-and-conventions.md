@@ -276,6 +276,8 @@ jobs:
 
 ## Code Retrieval (XERJ)
 - XERJ prefix: `"<unique-prefix>"` *(omit this section if XERJ is not configured)*
+- **Module Navigation**: Before reading source files across a feature, check the `Core File Map` (`Area | File | Responsibility`) in `docs/architecture.md` to jump directly to the owning file; keep the map updated when adding core modules or splitting large files.
+- **Cohesive File Boundaries & Targeted Reading**: Keep source files focused by cohesive responsibility (sweet spot ~200–500 lines; split centralized tables/dictionaries or >600-line files once clear sub-responsibilities emerge). Avoid over-fragmentation (never split into tiny 20–60 line micro-files or artificial single-function wrappers). For >500-line files, use a bare `read` (declarations skeleton) or `xerj_def`/`grep` to locate target symbols first, then read only the needed range.
 
 ## Coding & Completion Gate
 - Write behavioral tests at public interfaces/seams for every new capability or bug fix.
