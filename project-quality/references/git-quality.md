@@ -6,11 +6,11 @@ Apply the project's convention before choosing a validator. Git integration supp
 
 Inspect contributor rules, validator configuration, and representative recent commits. Prefer the documented convention over guessed patterns. For new projects without a convention, Conventional Commits is a reasonable default; record allowed types/scopes and any merge/revert exceptions. Do not rewrite history to fit a new convention.
 
-Use the existing validator or a maintained solution compatible with the existing runtime. In Node projects, commitlint is an option; a different ecosystem need not gain Node solely for this. Any custom validator must be small, match the declared grammar, and be exercised against valid and invalid messages, including multiline bodies and the project's exceptions.
+Use the existing validator or a small, maintained solution compatible with the repository's active runtime; avoid introducing another runtime solely for commit validation. Any custom validator must be small, match the declared grammar, and be exercised against valid and invalid messages, including multiline bodies and the project's exceptions.
 
 Expose message-file and commit-range validation through the quality interface (arguments or named tasks). Before committing, validate the actual proposed message; the source gate cannot infer a future message. In CI, validate the real incoming range with available base/head commits. Handle initial commits, shallow checkouts, merge commits, and squash workflows explicitly; validating only HEAD can miss earlier invalid messages. If policy governs the squash title, validate that field and document how it becomes the commit message.
 
-See [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) and [commitlint CI setup](https://commitlint.js.org/guides/ci-setup.html) for grammar and range integration. Verify APIs/options for the selected validator version.
+See [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for the specification grammar. Verify CLI flags, commit-range options, and CI integration against the selected validator's official documentation.
 
 ## Local hooks
 

@@ -27,14 +27,19 @@ End-to-end implementation workflow from conversation consensus, `docs/tasks/` sl
   - Never write tautological assertions that recompute expected values using the same formula as production code;
   - Delete obsolete implementation-coupled tests superseded by a clean cutover.
 
-## 3. Mandatory Acceptance Criteria Check-Off & Tracker Sync
+## 3. Mandatory Acceptance Criteria, Living Docs & Constraint Sync
 
-Before running final convergence gates, verify **every** `- [ ]` Acceptance Criterion item-by-item against concrete test runs or `file:line` evidence:
+Before running final convergence gates, complete both tracker check-off and living-doc synchronization in the same working tree:
 
-- **Local Task File (`docs/tasks/<slug>.md`)**: Edit the file to check off verified items (`- [ ]` → `- [x]`) and update the slice's `Status` (`completed` once all items pass).
-- **GitHub Issue (`#<N>`)**:
-  1. Update the issue body (`gh issue edit <N> --body-file ...`) to check off verified `- [x]` Acceptance Criteria, and post a brief evidence summary via `gh issue comment <N>`.
-  2. **Closure rule**: Because code remains uncommitted locally by default, **keep the issue open** after checking off `- [x]` and note that it is ready to close upon commit/push—only run `gh issue close <N>` immediately when committing/pushing or when the user explicitly instructed to close the issue in this turn.
+1. **Acceptance Criteria Check-Off**: Verify **every** `- [ ]` Acceptance Criterion item-by-item against concrete test runs or `file:line` evidence:
+   - **Local Task File (`docs/tasks/<slug>.md`)**: Edit the file to check off verified items (`- [ ]` → `- [x]`) and update the slice's `Status` (`completed` once all items pass).
+   - **GitHub Issue (`#<N>`)**:
+     1. Update the issue body (`gh issue edit <N> --body-file ...`) to check off verified `- [x]` Acceptance Criteria, and post a brief evidence summary via `gh issue comment <N>`.
+     2. **Closure rule**: Because code remains uncommitted locally by default, **keep the issue open** after checking off `- [x]` and note that it is ready to close upon commit/push—only run `gh issue close <N>` immediately when committing/pushing or when the user explicitly instructed to close the issue in this turn.
+2. **Living Docs & Constraint Sync** *(inspect every existing doc against the task diff; update only when triggered, keeping prose concise and in accepted-state language)*:
+   - **`README.md`**: Update whenever user-facing features, CLI/root commands, env/config options, prerequisites, repository layout, or Roadmap checkboxes changed.
+   - **`docs/architecture.md`**: Update module boundaries, data flow, invariants, and the `Core File Map` whenever core modules/files were added, split, merged, removed, or re-routed.
+   - **`AGENTS.md`**: Update whenever this task introduced or modified durable engineering constraints, root commands, directory/output invariants, Version SSOT, or cross-module conventions (never append transient task logs or rejected drafts).
 
 ## 4. Adaptive Review & Convergence Gate
 

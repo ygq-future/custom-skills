@@ -18,7 +18,7 @@ One-step decomposition of a large feature or cross-cutting refactor directly int
 3. **Expand–Migrate–Contract (Exception for wide mechanical refactors)**:
    - When renaming/retyping a shared contract breaks dozens of call sites simultaneously, sequence as: (1) **Expand** (introduce new alongside old), (2) **Migrate** (batched by package/module, blocked by Expand), (3) **Contract** (delete old path once callers reach zero, blocked by all Migrate slices).
 4. **Explicit dependency graph**: Every slice declares `Blocked by` (`None` if ready immediately, or exact upstream slice IDs). Keep edges minimal so independent slices can run in parallel.
-5. **Concrete Acceptance Criteria**: Every slice carries `- [ ]` checkboxes stating observable behavior, edge cases, and verification expectations. Avoid hardcoding volatile line numbers or large code dumps.
+5. **Concrete Acceptance Criteria**: Every slice carries `- [ ]` checkboxes stating observable behavior, edge cases, and verification expectations. When a slice introduces or alters user-facing capabilities/commands/config, core module boundaries, or durable repository constraints, include an explicit `- [ ]` sync item for the affected living docs (`README.md`, `docs/architecture.md`, and/or `AGENTS.md`). Avoid hardcoding volatile line numbers or large code dumps.
 
 ## 2. Interactive Confirmation
 

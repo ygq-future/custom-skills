@@ -35,7 +35,7 @@ For each candidate, show:
 - **Title & Strength** (`Strong` | `Worth Exploring` | `Speculative`)
 - **Involved Files**: Concrete paths
 - **Friction**: Why current boundaries hurt locality or testability
-- **Deepening Proposal**: Target interface shape, what moves inside, and which obsolete shallow tests/files get replaced
+- **Deepening Proposal**: Target interface shape, what moves inside, which obsolete shallow tests/files get replaced, and required updates to `docs/architecture.md` (`Core File Map`, module boundaries, invariants) and `AGENTS.md` (if module/layer rules change)
 - **Blast Radius**: Callers affected and migration safety
 
 End with a **Top Recommendation** and stop—ask which candidate the user wants to refine (via `clarify`), split (via `breakdown`), or execute (via `impl`).

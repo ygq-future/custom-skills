@@ -19,8 +19,8 @@ Reference specifications for `project-init`. Adapt commands and paths to the act
 │   ├── quality.md                  # Quality contract, LSP Gate matrix & exemptions (managed by project-quality)
 │   ├── adr/                        # Architecture Decision Records (.gitkeep or 0001-*.md)
 │   └── tasks/                      # Vertical task slices (.gitkeep; consumed by breakdown & impl)
-├── apps/                           # [Multi-project only] Runnable services/frontends (e.g. apps/web, apps/server)
-├── packages/                       # [Multi-project only] Shared schemas, contracts, UI primitives, SDKs
+├── apps/                           # [Multi-project example] Runnable targets (adapt to stack idioms: e.g. crates/, cmd/+internal/)
+├── packages/                       # [Multi-project example] Shared contracts, libraries, SDKs
 ├── scripts/                        # [When needed] Native-stack root runner (NEVER add a foreign scripting language)
 ├── out/                            # [GITIGNORED] SINGLE root for ALL build, cache, coverage, PID & log artifacts
 │   ├── bin/                        # Compiled native executables (Go, C/C++, CLI binaries)
@@ -42,18 +42,19 @@ Reference specifications for `project-init`. Adapt commands and paths to the act
 
 ## 2. Redirecting Stack Outputs Strictly into Root `out/`
 
-Never leave default `dist/`, `build/`, `target/`, `bin/`, or `coverage/` folders at the repo root or nested inside `apps/*` / `packages/*`. Wire native tool configs to `<repo-root>/out/...`:
+Never leave default `dist/`, `build/`, `target/`, `bin/`, or `coverage/` folders at the repo root or nested inside subprojects. Wire native tool configs to `<repo-root>/out/...`.
 
-| Ecosystem | Native Redirection Configuration |
+*The rows below are representative per-tool configuration examples, not prescribed stack or tool defaults. Apply the native redirection mechanism of whichever toolchain the project selects.*
+
+| Ecosystem (Examples) | Native Redirection Configuration |
 | :--- | :--- |
-| **Vite / Vitest (Single App)** | `build.outDir: 'out/dist'`, `test.coverage.reportsDirectory: 'out/coverage'` in `vite.config.ts`. |
-| **Vite / TS (Monorepo `apps/<name>`)** | `build.outDir: '../../out/dist/<name>'` (with `emptyOutDir: true`), `compilerOptions.outDir: "../../out/build/<name>"`, `tsBuildInfoFile: "../../out/build/<name>.tsbuildinfo"`. |
-| **Next.js / Framework Locked Dir** | Where a framework requires an in-package cache dir during dev, export release/static bundles to `out/dist/<name>` and gitignore framework caches explicitly without exposing root clutter. |
-| **Rust / Cargo & Tauri v2** | Create `.cargo/config.toml` at workspace root: `[build]\ntarget-dir = "out/target"`. In `tauri.conf.json`, set `build.frontendDist` to point into `out/dist/...` as appropriate. |
+| **JS / TS (Compiler & Bundlers)** | Set `compilerOptions.outDir` to `out/build` (or `../../out/build/<name>`) and `tsBuildInfoFile` under `out/build/`; configure the chosen bundler's output dir to `out/dist` (or `../../out/dist/<name>`) and test coverage directory to `out/coverage`. |
+| **Framework-Locked Cache Dirs** | Where a framework requires an in-package dev cache directory, export release/static bundles to `out/dist/<name>` and gitignore framework caches explicitly without exposing root clutter. |
+| **Rust / Cargo (& Tauri)** | Create `.cargo/config.toml` at workspace root: `[build]\ntarget-dir = "out/target"`. Where a desktop shell reads bundled frontend assets, point its frontend dist path into `out/dist/...`. |
 | **Go (`go.mod`)** | Compile binaries exclusively with `go build -o out/bin/<app>[.exe] ./cmd/<app>` and write coverage to `out/coverage/coverage.out` (`mkdir -p out/bin out/coverage` first). Never run bare `go build` that drops binaries in the root directory. |
-| **Python (`uv` / `pytest`)** | `uv build --out-dir out/dist`; in `pyproject.toml`: `[tool.pytest.ini_options] cache_dir = "out/build/pytest_cache"` and `[tool.coverage.run] data_file = "out/coverage/.coverage"`, `html.directory = "out/coverage/html"`. |
-| **C / C++ (`CMake`)** | Always pass `-B out/build` (`cmake -S . -B out/build -DCMAKE_RUNTIME_OUTPUT_DIRECTORY=out/bin`). |
-| **JVM (`Gradle`)** | In `settings.gradle.kts` / root `build.gradle.kts`: `allprojects { layout.buildDirectory.set(rootProject.layout.projectDirectory.dir("out/build/${project.name}")) }`. |
+| **Python** | Direct package builds into `out/dist` using the chosen build/package runner; configure test cache and coverage paths in `pyproject.toml` under `out/build/` and `out/coverage/`. |
+| **C / C++ (e.g., CMake / Meson)** | Configure out-of-source build directories under `out/build` and emit compiled executables/libraries into `out/bin` or `out/dist`. |
+| **JVM (e.g., Gradle / Maven)** | Redirect project build directories into `out/build/<module>` via the build system's native directory setting. |
 
 ---
 
@@ -128,8 +129,7 @@ vendor/
 *.map
 *.svg
 *.lock
-package-lock.json
-pnpm-lock.yaml
+*.lockb
 go.sum
 ```
 
@@ -138,18 +138,20 @@ go.sum
 ## 4. Native-Stack Entrypoints & Lifecycle Contract (Zero Foreign Runtimes)
 
 ### Hard Rule: Zero Foreign Scripting Languages
-**NEVER** introduce a second language/runtime solely to orchestrate builds, quality checks, packaging, or Git hooks—doing so turns a single-language repository into a polyglot repository and drags in an extra formatter/linter/typechecker stack (e.g., Python `.py` forcing Ruff + Basedpyright + Node onto a Go or Rust repo, or `package.json`/`husky` forcing Node onto a pure Go/Python repo).
+**NEVER** introduce a second language/runtime solely to orchestrate builds, quality checks, packaging, or Git hooks—doing so turns a single-language repository into a polyglot repository and drags in an extra formatter/linter/typechecker stack (e.g., Python scripts pulling Python linters/typecheckers into a Go/Rust repo, or `package.json`/JS hook tools pulling a JS runtime into a pure Go/Python repo).
+
+*Tool names below illustrate native-stack patterns, not mandated package managers or build tools.*
 
 | Repository Stack | Canonical Native Runner (Zero Extra Runtime) |
 | :--- | :--- |
-| **JS / TS / Frontend** | Root `package.json` `scripts` directly (add `scripts/ctl.mjs` using Node/Bun stdlib **only** for multi-process orchestration). |
-| **Go / CGO** | Native Go command (`go run ./scripts/ctl <subcmd>` or `./cmd/devctl`) using Go stdlib (`os/exec`, `flag`)—cross-platform and checked by the repo's own `gofmt`/`go vet`/`gopls`. |
+| **JS / TS / Frontend** | Root `package.json` `scripts` invoked via the project's chosen JS/TS package manager; add `scripts/ctl.*` using the active JS runtime's standard library **only** for multi-process orchestration. |
+| **Go / CGO** | Native Go command (`go run ./scripts/ctl <subcmd>` or `./cmd/devctl`) using Go stdlib (`os/exec`, `flag`)—cross-platform and checked by the repo's own toolchain. |
 | **Rust** | `.cargo/config.toml` `[alias]` for simple repos, or native `cargo xtask` workspace binary crate when custom cross-platform scripting is required. |
-| **Python** | `pyproject.toml` scripts / `uv run python scripts/ctl.py` inside the project's own `.venv`. |
-| **JVM / .NET / C++** | Native build tool tasks (`./gradlew`, `dotnet`, `cmake --preset` / `ctest`), or an already-installed declarative runner (`Taskfile.yml` / `justfile`) without pulling in Python/Node. |
-| **True Polyglot Repo** | Reuse **one** runtime already required by the application stack (e.g., Node `scripts/ctl.mjs` in a TS+Go repo)—never introduce a third language. |
+| **Python** | `pyproject.toml` scripts / native Python invocation inside the project's active environment runner. |
+| **JVM / .NET / C++** | Native build tool tasks (e.g., Gradle/Maven wrapper, `dotnet`, CMake/Meson presets), or an already-installed declarative runner without pulling in Python or a JS runtime. |
+| **True Polyglot Repo** | Reuse **one** runtime already required by the application stack—never introduce a third language. |
 
-- **Git Hooks**: Keep local hooks (`pre-commit`, `commit-msg`) as minimal POSIX `#!/bin/sh` shims (`exec <native-root-quality-cmd>`) configured via `git config core.hooksPath .githooks` (or the ecosystem's own hook tool **only** when that ecosystem is already primary). Never add Python `pre-commit` (`pre-commit.com`) to non-Python repos or `husky` to non-Node repos.
+- **Git Hooks**: Keep local hooks (`pre-commit`, `commit-msg`) as minimal POSIX `#!/bin/sh` shims (`exec <native-root-quality-cmd>`) configured via `git config core.hooksPath .githooks` (or the ecosystem's own hook tool **only** when that ecosystem is already primary). Never add Python `pre-commit` (`pre-commit.com`) to non-Python repos or JS hook managers to non-JS/TS repos.
 
 ### Match Commands to Project Archetype
 - **Libraries, Plugins (CGO `.dll`/`.so`, FFI, Wasm), SDKs & CLI Tools**:
@@ -188,8 +190,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Add pinned stack setup step(s) matching the repository toolchain (e.g., setup-node, setup-go, rust-toolchain, uv)
-      # Restore locked dependencies (--frozen-lockfile / --locked / go mod download)
+      # Add pinned stack setup step(s) matching the repository's chosen toolchain
+      # Restore locked dependencies using the package/build manager's frozen/locked install command
       - name: Run Unified Quality Gate
         run: <CANONICAL_ROOT_QUALITY_COMMAND>
 ```
@@ -274,12 +276,118 @@ jobs:
 - **Root-Only Lifecycle**: Manage all subproject startup/shutdown and quality checks strictly from the repository root; never add per-subdirectory `.sh`/`.ps1`/`.bat` scripts.
 - **Version SSOT**: `<canonical version file & field>` is the single source of truth for application version parity.
 
-## Code Retrieval (XERJ)
-- XERJ prefix: `"<unique-prefix>"` *(omit this section if XERJ is not configured)*
-- **Module Navigation**: Before reading source files across a feature, check the `Core File Map` (`Area | File | Responsibility`) in `docs/architecture.md` to jump directly to the owning file; keep the map updated when adding core modules or splitting large files.
-- **Cohesive File Boundaries & Targeted Reading**: Keep source files focused by cohesive responsibility (sweet spot ~200–500 lines; split centralized tables/dictionaries or >600-line files once clear sub-responsibilities emerge). Avoid over-fragmentation (never split into tiny 20–60 line micro-files or artificial single-function wrappers). For >500-line files, use a bare `read` (declarations skeleton) or `xerj_def`/`grep` to locate target symbols first, then read only the needed range.
+## Module Navigation & File Boundaries
+- **Core File Map**: Before exploring a feature across multiple files, check the `Core File Map` (`Area | File | Responsibility`) in `docs/architecture.md` to jump directly to the owning module.
+- **Cohesive File Granularity & Targeted Reading**: Keep source files focused by cohesive responsibility (sweet spot ~200–500 lines; split centralized tables/dictionaries or >600-line files once clear sub-responsibilities emerge). Avoid over-fragmentation (never split into tiny 20–60 line micro-files or artificial single-function wrappers). For >500-line files, use a bare `read` (declarations skeleton) or indexed symbol lookup/`grep` to locate target symbols first, then read only the needed range.
+- **XERJ Retrieval** *(include only when XERJ is configured)*: `XERJ prefix: "<unique-prefix>"` — prefer `xerj_def`/`xerj_search` before broad grep and run `Post-Edit Sync` after code changes.
+
+## Living Docs & Constraint Sync (Mandatory)
+Keep repository documentation synchronized with code changes in the same task (never leave stale docs behind):
+- **`README.md`**: Update whenever user-facing capabilities, CLI/root commands, env/config options, prerequisites, repository layout, or Roadmap items change.
+- **`docs/architecture.md`**: Update module boundaries, data flow, and the `Core File Map` whenever core modules are added, split, merged, removed, or re-routed.
+- **`AGENTS.md`**: Update whenever durable engineering constraints, root commands, directory/output invariants, Version SSOT, or cross-module conventions are added or changed (keep concise; never append work logs or rejected drafts).
 
 ## Coding & Completion Gate
 - Write behavioral tests at public interfaces/seams for every new capability or bug fix.
-- During iteration, run targeted tests and incremental LSP diagnostics on changed files. Before handoff, run `<exact root quality command>` once on the final working tree (see `docs/quality.md` for full coverage matrix and debt policy), re-sync XERJ if configured, and execute `post-impl` convergence. Never suppress errors/linters or use `--no-verify`.
+- During iteration, run targeted tests and incremental LSP diagnostics on changed files. Before handoff, sync any affected living docs (`README.md`, `docs/architecture.md`, `AGENTS.md`), run `<exact root quality command>` once on the final working tree (see `docs/quality.md` for full coverage matrix and debt policy), re-sync XERJ if configured, and execute `post-impl` convergence. Never suppress errors/linters or use `--no-verify`.
+```
+
+---
+
+## 7. Open-Source `README.md` Blueprint
+
+Write a clear, scannable, human-facing open-source README—not a 10-line stub. Populate every section with real facts from the initialized repository; omit badges or sections that do not apply (e.g., omit `Configuration` if no env/config exists, omit `License` if none was selected) and **never fabricate features, metrics, or broken badge URLs**.
+
+````markdown
+# <Project Name>
+
+<Concise 1–2 sentence value proposition stating what the project does and who it is for.>
+
+<!-- Include only verified badges (e.g., real CI workflow URL once remote exists, language/runtime version, chosen license). -->
+
+## Overview
+
+<2–4 sentences explaining the problem solved, core design philosophy, and target operating model.>
+
+## Capabilities & Roadmap
+
+<!-- Keep this section honest at Day-0 bootstrap and update checkboxes as features ship. -->
+
+- [x] Core project scaffold, unified `out/` build layout, and automated Quality Gate
+- [ ] <Primary planned capability 1>
+- [ ] <Primary planned capability 2>
+- [ ] <Primary planned capability 3>
+
+## Architecture
+
+<Compact Mermaid diagram or 3–5 bullet summary of core modules and data flow.>
+
+See [docs/architecture.md](docs/architecture.md) for module boundaries, invariants, and the `Core File Map`.
+
+## Quick Start
+
+### Prerequisites
+- <Pinned runtime / SDK / toolchain version>
+
+### Install & Run
+```sh
+<exact locked install command>
+<exact dev / start / build command>
+```
+
+### Configuration *(include only when runtime env/config exists)*
+Copy `.env.example` to `.env` and configure:
+
+| Variable | Required | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `<ENV_VAR>` | Yes/No | `<default>` | <Concise purpose> |
+
+## Development & Quality
+
+All lifecycle and verification commands run from the repository root:
+
+| Command | Purpose |
+| :--- | :--- |
+| `<install command>` | Restore locked dependencies |
+| `<dev/start/build command>` | Run locally or compile artifacts into `out/` |
+| `<test command>` | Run unit / integration test suite |
+| `<quality command>` | Run unified Quality Gate (format, type/LSP, lint, tests, build) |
+
+- **Documentation**: Architecture notes, ADRs, and task slices live under `docs/`; see [docs/quality.md](docs/quality.md) for the Quality Gate contract and [AGENTS.md](AGENTS.md) for engineering invariants.
+- **Build Outputs**: All compiled artifacts, coverage reports, and runtime logs write strictly to gitignored `out/`.
+
+## Contributing
+
+1. Run `<quality command>` locally before opening a pull request.
+2. Follow the repository's commit convention and keep `README.md`, `docs/architecture.md`, and `AGENTS.md` in sync with behavioral or architectural changes.
+
+## License *(include only when a LICENSE file exists)*
+
+Licensed under the [<License Name>](LICENSE).
+````
+
+---
+
+## 8. `docs/architecture.md` Blueprint
+
+```markdown
+# Architecture
+
+## System Overview
+<Concise summary of system responsibilities, runtime boundaries, and external dependencies.>
+
+## Module Boundaries & Data Flow
+<Compact Mermaid diagram or structured list describing primary components and how data/control flows between them.>
+
+## Core File Map
+
+| Area | File | Responsibility |
+| :--- | :--- | :--- |
+| Entrypoint | `<path>` | <Bootstrap / public entrypoint> |
+| <Domain / Module> | `<path>` | <Single cohesive responsibility> |
+
+## Key Invariants
+- **Version SSOT**: `<canonical version file & field>`
+- **Artifact Root**: All build, cache, coverage, and runtime outputs reside under `out/`.
+- <Additional architectural invariants as the system evolves>
 ```

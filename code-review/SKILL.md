@@ -18,7 +18,7 @@ Before spawning subagents, the parent agent **MUST** assemble the review bundle 
 2. **Bundle Spec / Acceptance Criteria** (in priority order):
    - Inline the exact GitHub Issue body (`gh issue view <N>`), `docs/tasks/...` slice text, or active conversation requirements.
    - If no spec source exists (pure exploratory refactor or external branch review), skip Subagent A and note `Spec axis skipped (no spec source)`.
-3. **Bundle Repo Standards**: Locate `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `CODING_STANDARDS.md`, `GLOSSARY.md`, and relevant `docs/adr/` paths once and pass their key rules (or exact paths) to Subagent B.
+3. **Bundle Repo Standards**: Locate `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `CODING_STANDARDS.md`, `GLOSSARY.md`, `docs/architecture.md`, `README.md`, and relevant `docs/adr/` paths once and pass their key rules (or exact paths) to Subagent B.
 
 ## 2. Dispatch Fast Parallel Subagents
 
@@ -38,6 +38,7 @@ Inspect the provided diff against repo standards and architectural boundaries (<
 - **Documented Standard Breaches**: Direct violations of `AGENTS.md` / `CONTRIBUTING.md` / ADR invariants (error handling, bare `unwrap()`/`expect()`, swallowed errors, forbidden suppressions, layer rules).
 - **Shallow Pass-Through / Speculative Seam**: Indirection layers, wrappers, or single-implementation interfaces whose surface is as complex as their body without a real boundary or test seam.
 - **Leaky Seam / Responsibility Split**: Logic reaching into another module's private state, one rule scattered across unrelated modules (Shotgun Surgery), or unrelated concerns tangled together (Divergent Change).
+- **Living Docs & Constraint Drift**: Missing updates to `docs/architecture.md` (`Core File Map`, module boundaries, invariants), `README.md` (user-facing features, commands, config), or `AGENTS.md` (newly introduced durable repo constraints or invariants) when the diff alters them.
 
 ## 3. Aggregate & Clean Up
 

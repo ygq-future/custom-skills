@@ -19,7 +19,7 @@ Before inspecting the 7 dimensions, you **MUST** execute these two concrete acti
      2. **Local Language Server / Analyzer CLI** (probe `PATH`, toolchain bins like `GOPATH/bin` or `~/.cargo/bin`, and editor-managed language dirs such as `%LOCALAPPDATA%/Zed/languages` or `~/.local/share/zed/languages`—note that Zed's running LSP process is stdio-bound to Zed, so invoke the local binary directly):
         - **Go**: `gopls check -severity=hint <changed.go...>`
         - **Rust**: `cargo clippy --all-targets -- -W clippy::pedantic` (scoped to touched crates/files) or `rust-analyzer diagnostics`
-        - **TS/JS/Frameworks**: `tsc --noEmit` / `vue-tsc --noEmit` / `svelte-check` + local linter (`oxlint` / `eslint`) on changed files
+        - **TS/JS/Frameworks**: `tsc --noEmit` / `vue-tsc --noEmit` / `svelte-check` + the repository's configured linter (e.g., `oxlint` / `eslint` / `biome`) on changed files
         - **Python**: `basedpyright` / `pyright` / `ruff check` on changed files
         - **C/C++**: `clang-tidy` / `clangd --check=<file>` on changed files
    - Treat every in-scope `warning`/`info`/`hint` emitted on modified lines/symbols as concrete evidence for Dimensions 2, 3, 4, and 6.
@@ -43,9 +43,11 @@ Every finding requires exact `file:line`, caller trace, or LSP/analyzer proof. F
 5. **Dimension 5: Premature Abstraction & Patchwork Complexity**
    - **Audit**: Inline single-use interfaces, wrappers, or factories introduced solely for this task without domain/architectural value; flatten stacked conditional patches (`if (a && !b && c)`) into cohesive domain logic.
    - **Guardrail**: Retain single-implementation abstractions when they express a real domain boundary, decouple third-party I/O, provide a required test seam, or mark a concrete planned extension point.
-6. **Dimension 6: Contract & Source of Truth Drift**
-   - **Audit**: Verify modified models, RPC/API payloads, event schemas, struct/serialization tags (e.g., `omitempty` vs. `omitzero` on `time.Time`/structs), and error shapes against downstream consumers, mocks, and bindings.
-   - **Guardrail**: Enforce producer-consumer compatibility, not artificial structural symmetry (optional fields, asymmetric projections, and forward-compatible schemas are valid).
+6. **Dimension 6: Contract, Living Docs & Constraint Drift**
+   - **Audit**:
+     - **Code & Wire Contracts**: Verify modified models, RPC/API payloads, event schemas, struct/serialization tags (e.g., `omitempty` vs. `omitzero` on `time.Time`/structs), and error shapes against downstream consumers, mocks, and bindings.
+     - **Living Docs & Repo Constraints**: Compare the diff against existing `README.md`, `docs/architecture.md` (including `Core File Map`), and `AGENTS.md`. Update any stale entries in-place when the change added/altered user-facing features, commands, env/config, core module structure/boundaries, or durable engineering constraints.
+   - **Guardrail**: Enforce producer-consumer compatibility, not artificial structural symmetry (optional fields, asymmetric projections, and forward-compatible schemas are valid). For docs, update only genuinely affected sections—do not inflate `README.md` or `AGENTS.md` for purely internal refactors that change no public behavior, module map, or constraint.
 7. **Dimension 7: Behavioral Convergence & Path Cleanliness**
    - **Audit**: Ensure new logic cuts over cleanly without leaving superseded logic running in parallel as a silent fallback; strip all temporary debug logs, flags, transitional scaffolding, and conversational negative echoes in names/comments/docs.
 
@@ -72,5 +74,6 @@ Always output findings in this exact structure—**`LSP Incremental Scan` MUST r
 
 ### Verification
 - **LSP Incremental Scan**: <Exact LSP tool call or CLI command run on changed files + warning/info/hint count>
+- **Docs & Constraints Sync**: <Updated `README.md` / `docs/architecture.md` / `AGENTS.md` items, or verified no doc/constraint drift (internal change only)>
 - **Quality & Tests**: <Test suite / Quality Gate / Post-Edit Sync commands run + pass status>
 ```

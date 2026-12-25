@@ -31,10 +31,10 @@ Read repository instructions and existing contributor/agent quality documentatio
 Choose the mode from the request and repository:
 
 - **Audit only:** perform discovery, capability mapping, safe existing checks, and reporting. Do not install tools or edit source, configuration, hooks, or project documentation; present proposed changes in the report. Inspect commands for mutations before executing them.
-- **New project:** establish the applicable contract with a small coherent toolchain, gate, Git integration, and CI where the hosting context is known.
+- **New project:** choose the best-fit, small coherent toolchain (formatter, compiler/type/LSP diagnostics, linter, test runner, build validation, Git integration, and CI where hosting context is known) tailored to the project's requirements rather than reusing a fixed habit. When invoked standalone on a new project, report the proposed toolchain and rationale to the user for confirmation before installing or scaffolding; when chained from `project-init`, reuse the quality toolchain already confirmed in `project-init` Step 1.
 - **Existing project:** capture current findings as evidence first (not as an accepted suppression baseline), then reuse and strengthen working infrastructure. Check duplicate rules, conflicting formatters, stale configuration, skipped files/tasks, and local/CI drift before proposing replacement.
 
-After explicit invocation, carry out the scoped setup, repair, or upgrade request. A user's invocation with no additional arguments means audit and fill justified infrastructure gaps. Preserve user choices and avoid unrelated source changes or tool migrations. If the repository is empty and its stack cannot be inferred, ask for the intended stack before choosing dependencies; do not scaffold a business application.
+After explicit invocation, carry out the scoped setup, repair, or upgrade request. A user's invocation with no additional arguments means audit and fill justified infrastructure gaps. Preserve user choices and avoid unrelated source changes or tool migrations. If the repository is empty and neither project requirements nor stack are provided, ask for them before proposing tools; do not scaffold a business application.
 
 ### 2. Load the contract and relevant profiles
 
