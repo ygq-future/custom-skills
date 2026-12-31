@@ -6,7 +6,7 @@ A cohesive, minimal-overhead suite of engineering skills for coding agents (Clau
 
 | Skill | Stage | Core Purpose | Invocation |
 | :--- | :--- | :--- | :--- |
-| [`project-init`](./project-init) | Bootstrap | Bootstrap or standardize an Agent-ready repo: clean `docs/` & single `out/` root, open-source `README.md` & `docs/architecture.md`, Git/`.github`, root lifecycle, XERJ, Quality Gate, and initial commit. | User-Initiated Only |
+| [`project-init`](./project-init) | Bootstrap | Bootstrap or standardize an Agent-ready repo: clean `docs/` & single `out/` root, open-source `README.md` & `docs/architecture.md`, Git/`.github`, root lifecycle, Quality Gate, and initial commit. | User-Initiated Only |
 | [`clarify`](./clarify) | Alignment | Clarify ambiguous requirements or trade-offs via frontier decision rounds with recommended answers. | Auto / On Demand |
 | [`breakdown`](./breakdown) | Planning | Break a large feature or wide refactor in one step into dependency-ordered vertical slices (`docs/tasks/` or GitHub Issues). | User-Initiated Only |
 | [`impl`](./impl) | Execution | Implement features, slices, GitHub Issues, or fixes with seam tests, mandatory AC check-off, living-doc/constraint sync, and adaptive review gates. | Auto / On Demand |
@@ -20,7 +20,7 @@ A cohesive, minimal-overhead suite of engineering skills for coding agents (Clau
 
 ## End-to-End Workflow
 
-1. **Day-0 Bootstrap**: Invoke [`project-init`](./project-init) to scaffold a clean repository (`docs/` Markdown consolidation, single `out/` build/artifact root, `.github/` CI/Release + release-note templates, root-only service lifecycle, XERJ indexing, chained [`project-quality`](./project-quality) gate, and verified initial commit).
+1. **Day-0 Bootstrap**: Invoke [`project-init`](./project-init) to scaffold a clean repository (`docs/` Markdown consolidation, single `out/` build/artifact root, `.github/` CI/Release + release-note templates, root-only service lifecycle, chained [`project-quality`](./project-quality) gate, and verified initial commit).
 2. **Align & Decompose**: Clear requests go straight to [`impl`](./impl). Ambiguous trade-offs trigger [`clarify`](./clarify); multi-session features use [`breakdown`](./breakdown) to emit vertical slices directly to `docs/tasks/<slug>.md` or GitHub Issues.
 3. **Execute & Verify**: [`impl`](./impl) enforces behavioral tests at public seams, pairs with [`ui-craft`](./ui-craft) for UI surfaces or [`diagnose`](./diagnose) for elusive bugs, **checks off `- [x]` Acceptance Criteria** in `docs/tasks/` or GitHub Issues (keeping uncommitted issues open until commit/push), and **synchronizes living docs** (`README.md`, `docs/architecture.md`, `AGENTS.md`) whenever features, module boundaries, or durable constraints change.
 4. **Scope-Driven Quality Gates** (judged by semantic blast radius, never file count):

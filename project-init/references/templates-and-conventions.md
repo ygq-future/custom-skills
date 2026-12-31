@@ -33,7 +33,7 @@ Reference specifications for `project-init`. Adapt commands and paths to the act
 ├── .editorconfig                   # UTF-8, LF, indent & trailing-whitespace rules
 ├── .gitattributes                  # LF line-ending normalization across OSes
 ├── .gitignore                      # Ignores /out/, dependencies, secrets (.env*), IDE caches
-├── .xerjignore                     # [When xerj installed] Excludes /out/, lockfiles, minified/SVG bloat
+├── .xerjignore                     # [Optional, when XERJ is available] Excludes /out/, lockfiles, minified/SVG bloat
 ├── AGENTS.md                       # Authoritative Agent engineering contract
 └── README.md                       # Human-facing quickstart, architecture pointer & root commands
 ```
@@ -118,7 +118,7 @@ Thumbs.db
 *.tmp
 ```
 
-### `.xerjignore` (when `xerj` is available)
+### `.xerjignore` *(optional, only when XERJ is available)*
 ```gitignore
 out/
 node_modules/
@@ -279,7 +279,7 @@ jobs:
 ## Module Navigation & File Boundaries
 - **Core File Map**: Before exploring a feature across multiple files, check the `Core File Map` (`Area | File | Responsibility`) in `docs/architecture.md` to jump directly to the owning module.
 - **Cohesive File Granularity & Targeted Reading**: Keep source files focused by cohesive responsibility (sweet spot ~200–500 lines; split centralized tables/dictionaries or >600-line files once clear sub-responsibilities emerge). Avoid over-fragmentation (never split into tiny 20–60 line micro-files or artificial single-function wrappers). For >500-line files, use a bare `read` (declarations skeleton) or indexed symbol lookup/`grep` to locate target symbols first, then read only the needed range.
-- **XERJ Retrieval** *(include only when XERJ is configured)*: `XERJ prefix: "<unique-prefix>"` — prefer `xerj_def`/`xerj_search` before broad grep and run `Post-Edit Sync` after code changes.
+- **XERJ Retrieval** *(optional, include only when XERJ is configured)*: `XERJ prefix: "<unique-prefix>"` — prefer `xerj_def`/`xerj_search` before broad grep and call `xerj_sync()` after code changes.
 
 ## Living Docs & Constraint Sync (Mandatory)
 Keep repository documentation synchronized with code changes in the same task (never leave stale docs behind):

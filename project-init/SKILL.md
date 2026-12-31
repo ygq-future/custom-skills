@@ -1,6 +1,6 @@
 ---
 name: project-init
-description: "USER-INITIATED ONLY. Bootstrap or standardize an Agent-ready repository: clean topology, single out/ artifact root, Git/.github, root lifecycle, XERJ, Quality Gate, and initial commit."
+description: "USER-INITIATED ONLY. Bootstrap or standardize an Agent-ready repository: clean topology, single out/ artifact root, Git/.github, root lifecycle, Quality Gate, and initial commit."
 disable-model-invocation: true
 ---
 
@@ -14,7 +14,7 @@ Bootstrap a brand-new repository—or standardize an early/unstructured reposito
 - An explicit invocation of `project-init` **also authorizes chaining the sibling `project-quality` skill** for Step 5 within the same setup task without prompting twice.
 - **Mode selection**:
   - **Greenfield Mode** (no `.git` or unborn `HEAD` with zero commits): Executes Steps 1–7 end-to-end and creates **one** initial baseline `git commit` **only after** the full Quality Gate passes (`exit 0`). Never `git push` unless explicitly instructed.
-  - **Standardize Mode** (repository already has commits): Upgrades layout, `out/` redirection, `.github/`, root lifecycle, XERJ, and Quality Gate non-destructively, verifies the gate, and **leaves all changes uncommitted** for user review.
+  - **Standardize Mode** (repository already has commits): Upgrades layout, `out/` redirection, `.github/`, root lifecycle, and Quality Gate non-destructively, verifies the gate, and **leaves all changes uncommitted** for user review.
 
 ## Bootstrap Pipeline
 
@@ -58,19 +58,15 @@ Always read [templates-and-conventions.md](references/templates-and-conventions.
 ### 5. Establish Unified Quality & LSP Gate (`project-quality`)
 - Load and execute the sibling `project-quality` skill workflow to wire formatting checks, compilation/type-checking, **headless local LSP CLI diagnostics** (`warning`/`info`/`hint` nonzero exit), linting, smoke tests, build output verification into `out/`, version-parity validation, Git hooks, and `docs/quality.md` behind the root `quality` command.
 
-### 6. XERJ Onboarding & Canonical Documentation
-- **XERJ Auto-Onboarding (when `xerj` CLI exists on host)**:
-  1. Ensure `http://localhost:9200` responds (if unreachable, start `xerj --insecure --disable-feedback` in background and wait until ready).
-  2. Write `.xerjignore` (excluding `out/`, dependency folders, lockfiles, `*.svg`, `*.min.*`) and verify via `xerj autoindex . --walk-only`.
-  3. Inspect `xerj autoindex map --offset 999` to choose a unique `<prefix>`, run `xerj autoindex . --prefix <prefix> --no-graph --code-analyzer code --yes` (`exit=0|3`), and record `XERJ prefix: "<prefix>"` in `AGENTS.md`.
-  *(If `xerj` is not installed on the host, skip cleanly without `.xerjignore` and note `XERJ: skipped (CLI not installed)`.)*
+### 6. Canonical Documentation (and Optional Code Indexing)
 - Author the repository's three canonical living documents following the blueprints in [templates-and-conventions.md](references/templates-and-conventions.md), plus `docs/tasks/.gitkeep` and `docs/adr/.gitkeep`:
-  - **`AGENTS.md`**: Concise, high-density engineering contract covering stack, root commands, `docs/` & `out/` invariants, Version SSOT, standalone **Living Docs & Constraint Sync** rules, cohesive file-granularity & targeted-reading rules, XERJ prefix (when configured), and the Quality Gate completion rule.
+  - **`AGENTS.md`**: Concise, high-density engineering contract covering stack, root commands, `docs/` & `out/` invariants, Version SSOT, standalone **Living Docs & Constraint Sync** rules, cohesive file-granularity & targeted-reading rules, optional code-index prefix (if configured), and the Quality Gate completion rule.
   - **`README.md`**: Production-grade open-source README—not a bare stub—covering project purpose & design overview, verified metadata badges (no fabricated links), honest Capabilities & Roadmap (separating active skeleton from planned milestones), Architecture at a Glance (diagram/table + `docs/architecture.md` link), Prerequisites & Quick Start, Configuration (when `.env.example` or config exists), Development & Quality commands table, Repository Layout, and Contributing/License.
   - **`docs/architecture.md`**: System overview, module boundaries, data flow, core invariants, and the `Core File Map` table (`Area | File | Responsibility`) kept synchronized as modules evolve.
+- **Optional XERJ Indexing (when available on host)**: If XERJ tooling (`xerj_sync` or `xerj` CLI) is present, write `.xerjignore` (excluding `out/`, dependency folders, lockfiles, `*.svg`, `*.min.*`), index with a unique `<prefix>` (preferring `xerj_sync` when available), and record `XERJ prefix: "<prefix>"` in `AGENTS.md`; otherwise skip cleanly without `.xerjignore`.
 
 ### 7. Full Gate Verification & Baseline Commit
-1. Run the root `quality` command end-to-end (plus `start --daemon` → `status` → `stop` smoke check for runnable daemon services, and XERJ `Post-Edit Sync` if files changed after Step 6).
+1. Run the root `quality` command end-to-end (plus `start --daemon` → `status` → `stop` smoke check for runnable daemon services, and re-sync XERJ if configured and files changed after Step 6).
 2. Confirm `exit 0`, zero compiler/LSP warnings or hints, all build/log outputs confined strictly inside `out/`, and zero stray root `.md` or build folders (`git status --short` shows `out/` ignored).
 3. **Greenfield Mode only (unborn `HEAD` + Gate `exit 0`)**: Stage tracked baseline files (including any `docs/` planning docs already prepared) and run `git commit -m "chore: bootstrap project skeleton and quality gate"`.
-4. **Completion Boundary**: Report the baseline commit hash, root commands, XERJ prefix, and Quality Gate status, then **stop and yield to the user**—do not proceed into feature/task implementation unless the user explicitly requested continuing past initialization in the same turn.
+4. **Completion Boundary**: Report the baseline commit hash, root commands, Quality Gate status (and XERJ prefix if configured), then **stop and yield to the user**—do not proceed into feature/task implementation unless the user explicitly requested continuing past initialization in the same turn.
